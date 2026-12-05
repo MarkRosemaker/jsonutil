@@ -110,3 +110,60 @@ func TestDuration(t *testing.T) {
 		})
 	}
 }
+
+// TestDurationIntMilli writes and reads durations of milliseconds, all of them or, by member name, beside durations of
+// seconds.
+func TestDurationIntMilli(t *testing.T) {
+	t.Parallel()
+
+	type durations struct {
+		DwellMs  time.Duration   `json:"dwellMs"`
+		StepsMs  []time.Duration `json:"stepsMs"`
+		Interval time.Duration   `json:"interval"`
+	}
+
+	want := durations{DwellMs: 10 * time.Second, StepsMs: []time.Duration{250 * time.Millisecond}, Interval: time.Minute}
+
+	opts := json.JoinOptions(
+		json.WithMarshalers(json.JoinMarshalers(
+			json.MarshalToFunc(jsonutil.DurationMarshalIntMilliFor("dwellMs", "stepsMs")),
+			json.MarshalToFunc(jsonutil.DurationMarshalIntSeconds),
+		)),
+		json.WithUnmarshalers(json.JoinUnmarshalers(
+			json.UnmarshalFromFunc(jsonutil.DurationUnmarshalIntMilliFor("dwellMs", "stepsMs")),
+			json.UnmarshalFromFunc(jsonutil.DurationUnmarshalIntSeconds),
+		)),
+	)
+
+	b, err := json.Marshal(want, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := string(b); got != `{"dwellMs":10000,"stepsMs":[250],"interval":60}` {
+		t.Fatalf("got %s", got)
+	}
+
+	var got durations
+	if err := json.Unmarshal(b, &got, opts); err != nil {
+		t.Fatal(err)
+	}
+
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v, want %+v", got, want)
+	}
+
+	all := json.JoinOptions(
+		json.WithMarshalers(json.MarshalToFunc(jsonutil.DurationMarshalIntMilli)),
+		json.WithUnmarshalers(json.UnmarshalFromFunc(jsonutil.DurationUnmarshalIntMilli)),
+	)
+
+	var d time.Duration
+	if err := json.Unmarshal([]byte(`1500`), &d, all); err != nil || d != 1500*time.Millisecond {
+		t.Fatalf("got %s, %v", d, err)
+	}
+
+	if err := json.Unmarshal([]byte(`"1500"`), &d, all); err == nil {
+		t.Fatal("a string: expected an error")
+	}
+}
