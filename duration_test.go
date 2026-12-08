@@ -117,12 +117,12 @@ func TestDurationIntMilli(t *testing.T) {
 	t.Parallel()
 
 	type durations struct {
-		DwellMs  time.Duration   `json:"dwellMs"`
-		StepsMs  []time.Duration `json:"stepsMs"`
+		Dwell    time.Duration   `json:"dwellMs"`
+		Steps    []time.Duration `json:"stepsMs"`
 		Interval time.Duration   `json:"interval"`
 	}
 
-	want := durations{DwellMs: 10 * time.Second, StepsMs: []time.Duration{250 * time.Millisecond}, Interval: time.Minute}
+	want := durations{Dwell: 10 * time.Second, Steps: []time.Duration{250 * time.Millisecond}, Interval: time.Minute}
 
 	opts := json.JoinOptions(
 		json.WithMarshalers(json.JoinMarshalers(
