@@ -101,11 +101,12 @@ func TestUnixDate(t *testing.T) {
 				{out.DatePointer, tc.in.DatePointer},
 				{out.DatePointerOmitEmpty, tc.in.DatePointerOmitEmpty},
 			} {
-				if tt.got == nil && tt.want != nil {
-					t.Fatalf("expected non-nil URLPointer")
-				} else if tt.got != nil && tt.want == nil {
-					t.Fatalf("expected nil URLPointer")
-				} else if tt.got != nil && tt.want != nil {
+				switch {
+				case tt.got == nil && tt.want != nil:
+					t.Fatalf("expected non-nil DatePointer")
+				case tt.got != nil && tt.want == nil:
+					t.Fatalf("expected nil DatePointer")
+				case tt.got != nil && tt.want != nil:
 					if tt.got.Compare(*tt.want) != 0 {
 						t.Fatalf("want: %s, got: %s", tt.want, tt.got)
 					}

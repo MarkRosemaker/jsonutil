@@ -99,11 +99,12 @@ func TestUnixTime(t *testing.T) {
 				{out.TimePointer, tc.in.TimePointer},
 				{out.TimePointerOmitEmpty, tc.in.TimePointerOmitEmpty},
 			} {
-				if tt.got == nil && tt.want != nil {
-					t.Fatalf("expected non-nil URLPointer")
-				} else if tt.got != nil && tt.want == nil {
-					t.Fatalf("expected nil URLPointer")
-				} else if tt.got != nil && tt.want != nil {
+				switch {
+				case tt.got == nil && tt.want != nil:
+					t.Fatalf("expected non-nil TimePointer")
+				case tt.got != nil && tt.want == nil:
+					t.Fatalf("expected nil TimePointer")
+				case tt.got != nil && tt.want != nil:
 					if !tt.got.Equal(*tt.want) {
 						t.Fatalf("want: %s, got: %s", tt.want, tt.got)
 					}
@@ -200,11 +201,12 @@ func TestStringOrUnixTime(t *testing.T) {
 				{out.TimePointer, tc.want.TimePointer},
 				{out.TimePointerOmitEmpty, tc.want.TimePointerOmitEmpty},
 			} {
-				if tt.got == nil && tt.want != nil {
-					t.Fatalf("expected non-nil URLPointer")
-				} else if tt.got != nil && tt.want == nil {
-					t.Fatalf("expected nil URLPointer")
-				} else if tt.got != nil && tt.want != nil {
+				switch {
+				case tt.got == nil && tt.want != nil:
+					t.Fatalf("expected non-nil TimePointer")
+				case tt.got != nil && tt.want == nil:
+					t.Fatalf("expected nil TimePointer")
+				case tt.got != nil && tt.want != nil:
 					if !tt.got.Equal(*tt.want) {
 						t.Fatalf("want: %s, got: %s", tt.want, tt.got)
 					}

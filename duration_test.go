@@ -97,11 +97,12 @@ func TestDuration(t *testing.T) {
 				{out.DurationPointer, tc.in.DurationPointer},
 				{out.DurationPointerOmitEmpty, tc.in.DurationPointerOmitEmpty},
 			} {
-				if tt.got == nil && tt.want != nil {
-					t.Fatalf("expected non-nil URLPointer")
-				} else if tt.got != nil && tt.want == nil {
-					t.Fatalf("expected nil URLPointer")
-				} else if tt.got != nil && tt.want != nil {
+				switch {
+				case tt.got == nil && tt.want != nil:
+					t.Fatalf("expected non-nil DurationPointer")
+				case tt.got != nil && tt.want == nil:
+					t.Fatalf("expected nil DurationPointer")
+				case tt.got != nil && tt.want != nil:
 					if tt.got.String() != tt.want.String() {
 						t.Fatalf("want: %s, got: %s", tt.want, tt.got)
 					}
