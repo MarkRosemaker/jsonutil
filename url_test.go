@@ -114,11 +114,12 @@ func TestURL(t *testing.T) {
 				{out.URLPointer, tc.in.URLPointer},
 				{out.URLPointerOmitEmpty, tc.in.URLPointerOmitEmpty},
 			} {
-				if tt.got == nil && tt.want != nil {
+				switch {
+				case tt.got == nil && tt.want != nil:
 					t.Fatalf("expected non-nil URLPointer")
-				} else if tt.got != nil && tt.want == nil {
+				case tt.got != nil && tt.want == nil:
 					t.Fatalf("expected nil URLPointer")
-				} else if tt.got != nil && tt.want != nil {
+				case tt.got != nil && tt.want != nil:
 					if tt.got.String() != tt.want.String() {
 						t.Fatalf("want: %s, got: %s", tt.want, tt.got)
 					}
