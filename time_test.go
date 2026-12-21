@@ -174,6 +174,10 @@ func TestStringOrUnixTime(t *testing.T) {
 		},
 		{`{"time":1485487350827}`, testTime{Time: time.Date(2017, 1, 27, 3, 22, 30, 827e6, time.UTC)}},
 		{`{"time":99999999999}`, testTime{Time: time.Unix(99999999999, 0)}},
+		// unix time written as text, as OpenDrive answers a folder's change time
+		{`{"time":"1797644481"}`, testTime{Time: time.Unix(1797644481, 0)}},
+		{`{"time":"1485487350827"}`, testTime{Time: time.Date(2017, 1, 27, 3, 22, 30, 827e6, time.UTC)}},
+		{`{"time":"0"}`, testTime{}},
 		{
 			fmt.Sprintf(`{"time":%[1]q,"timePointer":%[1]q,"timeOmitZero":%[1]q,"timePointerOmitEmpty":%[1]q}`, now.Format(time.RFC3339)),
 			testTime{Time: now, TimePointer: &now, TimeOmitZero: now, TimePointerOmitEmpty: &now},
