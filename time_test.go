@@ -282,3 +282,78 @@ func TestUnixMilliTime(t *testing.T) {
 		t.Errorf("got %v (%v), want %v", plain, err, at)
 	}
 }
+
+func TestUnixTimeAsText(t *testing.T) {
+	t.Parallel()
+
+	type post struct {
+		Posted  time.Time   `json:"posted"`
+		Edited  time.Time   `json:"edited"`
+		Seen    []time.Time `json:"seen"`
+		Removed time.Time   `json:"removed"`
+		Created time.Time   `json:"created"`
+	}
+
+	secs, ms := []string{"posted", "removed"}, []string{"edited", "seen"}
+	opts := json.JoinOptions(
+		json.WithMarshalers(json.JoinMarshalers(
+			json.MarshalToFunc(jsonutil.TimeMarshalStringUnixFor(secs...)),
+			json.MarshalToFunc(jsonutil.TimeMarshalStringUnixMilliFor(ms...)),
+		)),
+		json.WithUnmarshalers(json.JoinUnmarshalers(
+			json.UnmarshalFromFunc(jsonutil.TimeUnmarshalStringUnixFor(secs...)),
+			json.UnmarshalFromFunc(jsonutil.TimeUnmarshalStringUnixMilliFor(ms...)),
+		)),
+	)
+
+	at := time.UnixMilli(1795464914123).UTC()
+	in := post{Posted: at.Truncate(time.Second), Edited: at, Seen: []time.Time{at}, Created: at}
+
+	b, err := json.Marshal(in, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := `{"posted":"1795464914","edited":"1795464914123","seen":["1795464914123"],"removed":"0",` +
+		`"created":"2026-11-23T20:15:14.123Z"}`
+	if string(b) != want {
+		t.Fatalf("got %s, want %s", b, want)
+	}
+
+	var out post
+	if err := json.Unmarshal(b, &out, opts); err != nil {
+		t.Fatal(err)
+	}
+
+	if !out.Posted.Equal(in.Posted) || !out.Edited.Equal(at) || !out.Seen[0].Equal(at) || !out.Removed.IsZero() ||
+		!out.Created.Equal(at) {
+		t.Errorf("got %+v, want %+v", out, in)
+	}
+
+	// an empty string is the zero time, as an API that leaves a time out may send
+	if err := json.Unmarshal([]byte(`{"posted":""}`), &out, opts); err != nil || !out.Posted.IsZero() {
+		t.Errorf("an empty string: got %v (%v), want the zero time", out.Posted, err)
+	}
+
+	// what is no string of an integer is an error, not a time
+	for _, bad := range []string{`{"posted":1795464914}`, `{"posted":"soon"}`, `{"edited":"1795464914.5"}`} {
+		if err := json.Unmarshal([]byte(bad), &out, opts); err == nil {
+			t.Errorf("%s: no error", bad)
+		}
+	}
+
+	// without names, every time is a string of unix seconds, or of milliseconds
+	for _, c := range []struct {
+		unmarshal func(*jsontext.Decoder, *time.Time) error
+		in        string
+		want      time.Time
+	}{
+		{jsonutil.TimeUnmarshalStringUnix, `"1795464914"`, at.Truncate(time.Second)},
+		{jsonutil.TimeUnmarshalStringUnixMilli, `"1795464914123"`, at},
+	} {
+		var plain time.Time
+		if err := json.Unmarshal([]byte(c.in), &plain, json.WithUnmarshalers(json.UnmarshalFromFunc(c.unmarshal))); err != nil || !plain.Equal(c.want) {
+			t.Errorf("%s: got %v (%v), want %v", c.in, plain, err, c.want)
+		}
+	}
+}
