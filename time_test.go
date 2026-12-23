@@ -357,3 +357,18 @@ func TestUnixTimeAsText(t *testing.T) {
 		}
 	}
 }
+
+// Null replaces the time that was there, as it does without a custom unmarshaler.
+func TestStringOrUnixTime_NullEmpties(t *testing.T) {
+	t.Parallel()
+
+	got := time.Now()
+	if err := json.Unmarshal([]byte(`null`), &got,
+		json.WithUnmarshalers(json.UnmarshalFromFunc(jsonutil.TimeUnmarshalStringOrIntUnix))); err != nil {
+		t.Fatal(err)
+	}
+
+	if !got.IsZero() {
+		t.Fatalf("want the zero time, got: %s", got)
+	}
+}

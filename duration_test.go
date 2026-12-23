@@ -168,3 +168,41 @@ func TestDurationIntMilli(t *testing.T) {
 		t.Fatal("a string: expected an error")
 	}
 }
+
+func TestDurationString(t *testing.T) {
+	t.Parallel()
+
+	opts := json.JoinOptions(
+		json.WithMarshalers(json.MarshalToFunc(jsonutil.DurationMarshalString)),
+		json.WithUnmarshalers(json.UnmarshalFromFunc(jsonutil.DurationUnmarshalString)),
+	)
+
+	want := 90 * time.Minute
+
+	b, err := json.Marshal(want, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if string(b) != `"1h30m0s"` {
+		t.Fatalf(`got %s, want "1h30m0s"`, b)
+	}
+
+	for _, in := range []string{string(b), `"1h30m"`} {
+		var got time.Duration
+		if err := json.Unmarshal([]byte(in), &got, opts); err != nil {
+			t.Fatal(err)
+		}
+
+		if got != want {
+			t.Fatalf("got %s, want %s", got, want)
+		}
+	}
+
+	for _, in := range []string{`5`, `"soon"`} {
+		var got time.Duration
+		if err := json.Unmarshal([]byte(in), &got, opts); err == nil {
+			t.Fatalf("%s: expected error, got %s", in, got)
+		}
+	}
+}

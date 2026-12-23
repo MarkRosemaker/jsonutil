@@ -5,9 +5,9 @@ logo:
     width: 300
 ---
 
-![Code Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)
+`jsonutil` is a Go package of custom marshaling and unmarshaling functions for [JSON v2](https://pkg.go.dev/encoding/json/v2).
+It is for Go code that works with an API or a file whose JSON is not what Go writes on its own: a `url.URL` as a
+string, a `time.Time` as unix time, a `time.Duration` as a number of seconds, a number sent as a string.
 
-
-`jsonutil` is a Go package that provides custom [JSON v2](https://pkg.go.dev/encoding/json/v2) marshaling and unmarshaling functions for specific data types.
-
-This package is particularly useful when you need to handle JSON encoding and decoding for types like `time.Duration` and `url.URL` in a customized manner.
+You keep the plain Go types in your structs and pass the functions as options, so there is no wrapper type to convert
+to and from. Where an API mixes forms, a function can be limited to the members you name.

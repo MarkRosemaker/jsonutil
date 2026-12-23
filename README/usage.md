@@ -101,6 +101,23 @@ func main() {
 }
 ```
 
+### Several Types at Once
+
+Join the functions of each type:
+
+```go
+var jsonOpts = json.JoinOptions(
+	json.WithMarshalers(json.JoinMarshalers(
+		json.MarshalToFunc(jsonutil.URLMarshal),
+		json.MarshalToFunc(jsonutil.DurationMarshalIntSeconds),
+	)),
+	json.WithUnmarshalers(json.JoinUnmarshalers(
+		json.UnmarshalFromFunc(jsonutil.URLUnmarshal),
+		json.UnmarshalFromFunc(jsonutil.DurationUnmarshalIntSeconds),
+	)),
+)
+```
+
 ### Custom Marshaling for Maps with Ordered Keys
 
 To use the custom marshaler for `M` where `[M ~map[K]V, K cmp.Ordered, V any]`, you can import the package and use the provided functions:
@@ -131,7 +148,7 @@ func main() {
 	}
 
 	fmt.Println(string(res))
-	// Output: {"bar":2,"bar":1}
+	// Output: {"bar":2,"foo":1}
 }
 ```
 
@@ -170,7 +187,7 @@ func main() {
 	}
 
 	fmt.Println(string(res))
-	// Output: {"Foo":"bar","Baz":"quux"}
+	// Output: {"Baz":"quux","Foo":"bar"}
 }
 ```
 

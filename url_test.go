@@ -71,6 +71,17 @@ func TestURL(t *testing.T) {
 		}
 	})
 
+	t.Run("null empties", func(t *testing.T) {
+		got := url.URL{Host: "example.com"}
+		if err := json.Unmarshal([]byte(`null`), &got, jsonOpts); err != nil {
+			t.Fatal(err)
+		}
+
+		if got != (url.URL{}) {
+			t.Fatalf("want the empty URL, got: %s", got.String())
+		}
+	})
+
 	u := url.URL{
 		Scheme: "https",
 		Host:   "example.com",
