@@ -5,7 +5,7 @@
 
 # jsonutil
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/MarkRosemaker/jsonutil.svg)](https://pkg.go.dev/github.com/MarkRosemaker/jsonutil) ![Code Coverage](https://img.shields.io/badge/coverage-89%25-green) [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![Go Reference](https://pkg.go.dev/badge/github.com/MarkRosemaker/jsonutil.svg)](https://pkg.go.dev/github.com/MarkRosemaker/jsonutil) ![Code Coverage](https://img.shields.io/badge/coverage-93%25-brightgreen) [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
 `jsonutil` is a Go package of custom marshaling and unmarshaling functions for [JSON v2](https://pkg.go.dev/encoding/json/v2).
 It is for Go code that works with an API or a file whose JSON is not what Go writes on its own: a `url.URL` as a

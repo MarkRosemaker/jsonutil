@@ -11,8 +11,8 @@
 		"unmarshaller",
 		"url"
 	],
-	"coverage": 89.9,
-	"devtoolVersion": "v0.0.0-20261223185827-d33f43f50ef0",
+	"coverage": 93.7,
+	"devtoolVersion": "v0.0.0-20261223193403-ebaa1d8b735e",
 	"reviewed": "2026-12-23T19:22:48Z",
 	"kind": "library",
 	"tools": {
