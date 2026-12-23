@@ -1,7 +1,6 @@
 package jsonutil_test
 
 import (
-	"encoding/json/jsontext"
 	"errors"
 	"io/fs"
 	"os"
@@ -10,20 +9,6 @@ import (
 
 	"github.com/MarkRosemaker/jsonutil"
 )
-
-var errMarshal = errors.New("cannot marshal")
-
-// removesItself fails to marshal after removing the file it is written to,
-// so that WriteFile's own removal of that file fails too.
-type removesItself struct{ name string }
-
-func (r removesItself) MarshalJSONTo(*jsontext.Encoder) error {
-	if err := os.Remove(r.name); err != nil {
-		return err
-	}
-
-	return errMarshal
-}
 
 func TestWriteFile(t *testing.T) {
 	t.Parallel()
@@ -43,7 +28,7 @@ func TestWriteFile(t *testing.T) {
 	}
 }
 
-func TestWriteFile_RemovesWhatFailed(t *testing.T) {
+func TestWriteFile_LeavesNoFileOnFailure(t *testing.T) {
 	t.Parallel()
 
 	name := filepath.Join(t.TempDir(), "out.json")
@@ -54,21 +39,46 @@ func TestWriteFile_RemovesWhatFailed(t *testing.T) {
 	}
 
 	if _, statErr := os.Stat(name); !errors.Is(statErr, fs.ErrNotExist) {
-		t.Fatalf("want the file removed, got: %v", statErr)
+		t.Fatalf("want no file, got: %v", statErr)
 	}
 }
 
-func TestWriteFile_ReportsWhatCouldNotBeRemoved(t *testing.T) {
+func TestWriteFile_KeepsTheOldFileOnFailure(t *testing.T) {
 	t.Parallel()
 
 	name := filepath.Join(t.TempDir(), "out.json")
-
-	err := jsonutil.WriteFile(name, removesItself{name})
-	if !errors.Is(err, errMarshal) {
-		t.Fatalf("want the marshal error, got: %v", err)
+	if err := jsonutil.WriteFile(name, map[string]int{"a": 1}); err != nil {
+		t.Fatal(err)
 	}
 
-	if !errors.Is(err, fs.ErrNotExist) {
-		t.Fatalf("want the error removing the file, got: %v", err)
+	// the first member is written before the second one fails
+	if err := jsonutil.WriteFile(name, []any{1, make(chan int)}); err == nil {
+		t.Fatal("expected error")
+	}
+
+	got, err := os.ReadFile(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if want := `{"a":1}`; string(got) != want {
+		t.Fatalf("got: %s, want: %s", got, want)
+	}
+}
+
+func TestReadFile_Errors(t *testing.T) {
+	t.Parallel()
+
+	name := filepath.Join(t.TempDir(), "in.json")
+	if _, err := jsonutil.ReadFile[int](name); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("want: %v, got: %v", fs.ErrNotExist, err)
+	}
+
+	if err := os.WriteFile(name, []byte(`{"a":`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := jsonutil.ReadFile[map[string]int](name); err == nil {
+		t.Fatal("expected error")
 	}
 }

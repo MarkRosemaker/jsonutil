@@ -68,3 +68,40 @@ func TestIntUnixFor(t *testing.T) {
 		t.Errorf("got %+v, want %+v", out, in)
 	}
 }
+
+// A member whose name is a number is no index of an array.
+func TestIntUnixFor_NumbersAsNames(t *testing.T) {
+	t.Parallel()
+
+	at := time.Unix(1759190400, 0).UTC()
+	in := map[string]map[string][]time.Time{"at": {"5": {at, at}, "6": {at}}}
+
+	for _, tc := range []struct{ name, want string }{
+		{"at", `{"at":{"5":["2025-09-30T00:00:00Z","2025-09-30T00:00:00Z"],"6":["2025-09-30T00:00:00Z"]}}`},
+		{"5", `{"at":{"5":[1759190400,1759190400],"6":["2025-09-30T00:00:00Z"]}}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			b, err := json.Marshal(in, json.Deterministic(true),
+				json.WithMarshalers(json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor(tc.name))))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if string(b) != tc.want {
+				t.Fatalf("got %s, want %s", b, tc.want)
+			}
+
+			var out map[string]map[string][]time.Time
+			if err := json.Unmarshal(b, &out,
+				json.WithUnmarshalers(json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixFor(tc.name)))); err != nil {
+				t.Fatal(err)
+			}
+
+			if got := out["at"]["5"]; len(got) != 2 || !got[1].Equal(at) {
+				t.Fatalf("got %v, want %s twice", got, at)
+			}
+		})
+	}
+}
