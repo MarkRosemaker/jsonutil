@@ -204,11 +204,16 @@ func unmarshalFor[T any](names []string, unmarshal func(*jsontext.Decoder, *T) e
 // timeAltLayout is a fallback layout for time strings that don't conform to RFC3339.
 const timeAltLayout = "Mon Jan 2 2006 15:04:05 MST-0700"
 
+// timeISO8601BasicOffset is ISO 8601 with the offset written without a colon, such as "2024-01-02T10:00:00+0100",
+// which RFC 3339 does not allow.
+const timeISO8601BasicOffset = "2006-01-02T15:04:05-0700"
+
 // TimeUnmarshalStringOrIntUnix is a custom unmarshaler for time.Time, for an API that does not keep to one form. It
-// reads a string in RFC 3339 or such as "Mon Jan 2 2006 15:04:05 GMT+0100", and an integer, as a number or as a string
-// of digits: unix seconds or, from 10^11 on, unix milliseconds. Null, 0 and the empty string are the zero time.
+// reads a string in RFC 3339, in ISO 8601 with an offset such as "+0100", or such as "Mon Jan 2 2006 15:04:05
+// GMT+0100", and an integer, as a number or as a string of digits: unix seconds or, from 10^11 on, unix milliseconds.
+// Null, 0 and the empty string are the zero time.
 func TimeUnmarshalStringOrIntUnix(dec *jsontext.Decoder, d *time.Time) error {
-	return timeUnmarshalStringOrIntUnix([]string{time.RFC3339, timeAltLayout})(dec, d)
+	return timeUnmarshalStringOrIntUnix([]string{time.RFC3339, timeISO8601BasicOffset, timeAltLayout})(dec, d)
 }
 
 // timeUnmarshalStringOrIntUnix returns a custom unmarshaler for time.Time that unmarshals

@@ -12,9 +12,10 @@
 * Custom marshalers and unmarshalers for `time.Time`:
   * `TimeMarshalIntUnix` marshals `time.Time` as an integer representing unix time in seconds.
   * `TimeUnmarshalIntUnix` unmarshals `time.Time` from an integer assuming it represents unix time.
-  * `TimeUnmarshalStringOrIntUnix` unmarshals `time.Time` from an RFC 3339 string, or a string such as
-    `"Mon Jan 2 2006 15:04:05 GMT+0100"`, or an integer representing unix time, as a number or as a string of digits:
-    seconds or, from 10^11 on, milliseconds. Null, `0` and the empty string are the zero time.
+  * `TimeUnmarshalStringOrIntUnix` unmarshals `time.Time` from an RFC 3339 string, an ISO 8601 string with the offset
+    written without a colon (`"2024-01-02T10:00:00+0100"`), a string such as `"Mon Jan 2 2006 15:04:05 GMT+0100"`, or
+    an integer representing unix time, as a number or as a string of digits: seconds or, from 10^11 on, milliseconds.
+    Null, `0` and the empty string are the zero time.
   * `TimeMarshalIntUnixMilli` and `TimeUnmarshalIntUnixMilli` write and read `time.Time` as an integer of unix
     milliseconds.
   * `TimeMarshalIntUnixFor(names...)` and `TimeUnmarshalIntUnixFor(names...)` return a marshaler and an unmarshaler

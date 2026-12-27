@@ -186,6 +186,9 @@ func TestStringOrUnixTime(t *testing.T) {
 			fmt.Sprintf(`{"time":%[1]q,"timePointer":%[1]q,"timeOmitZero":%[1]q,"timePointerOmitEmpty":%[1]q}`, now.Format(altLayout)),
 			testTime{Time: now, TimePointer: &now, TimeOmitZero: now, TimePointerOmitEmpty: &now},
 		},
+		// ISO 8601 with the offset written without a colon
+		{`{"time":"2024-01-02T10:00:00+0100"}`, testTime{Time: time.Date(2024, 1, 2, 9, 0, 0, 0, time.UTC)}},
+		{`{"time":"2024-01-02T10:00:00-0530"}`, testTime{Time: time.Date(2024, 1, 2, 15, 30, 0, 0, time.UTC)}},
 	} {
 		t.Run(strconv.Itoa(i), func(t *testing.T) {
 			var out testTime
